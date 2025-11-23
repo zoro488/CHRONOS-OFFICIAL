@@ -1,0 +1,188 @@
+name: 🚀 CHRONOS Backend - CI/CD
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'CHRONOS-OFFICIAL/backend/**'
+      - '.github/workflows/backend-cicd.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'CHRONOS-OFFICIAL/backend/**'
+
+jobs:
+  # ============================================================================
+  # LINT & TYPE CHECK
+  # ============================================================================
+  lint-and-typecheck:
+    name: 🔍 Lint & Type Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: ⬇️ Checkout code
+        uses: actions/checkout@v4
+
+      - name: 📦 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 📥 Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9
+
+      - name: 📦 Install dependencies
+        working-directory: ./CHRONOS-OFFICIAL/backend
+        run: pnpm install --frozen-lockfile
+
+      - name: 🔍 Run ESLint
+        working-directory: ./CHRONOS-OFFICIAL/backend
+        run: pnpm lint
+
+      - name: 🔍 Run TypeScript compiler
+        working-directory: ./CHRONOS-OFFICIAL/backend
+        run: pnpm typecheck
+
+  # ============================================================================
+  # BUILD
+  # ============================================================================
+  build:
+    name: 🏗️ Build
+    runs-on: ubuntu-latest
+    needs: [lint-and-typecheck]
+
+    steps:
+      - name: ⬇️ Checkout code
+        uses: actions/checkout@v4
+
+      - name: 📦 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 📥 Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9
+
+      - name: 📦 Install dependencies
+        working-directory: ./CHRONOS-OFFICIAL/backend
+        run: pnpm install --frozen-lockfile
+
+      - name: 🏗️ Build
+        working-directory: ./CHRONOS-OFFICIAL/backend
+        run: pnpm build
+
+      - name: 📤 Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-build
+          path: ./CHRONOS-OFFICIAL/backend/dist
+          retention-days: 7
+
+  # ============================================================================
+  # TEST
+  # ============================================================================
+  test:
+    name: 🧪 Test
+    runs-on: ubuntu-latest
+    needs: [lint-and-typecheck]
+
+    steps:
+      - name: ⬇️ Checkout code
+        uses: actions/checkout@v4
+
+      - name: 📦 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 📥 Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9
+
+      - name: 📦 Install dependencies
+        working-directory: ./CHRONOS-OFFICIAL/backend
+        run: pnpm install --frozen-lockfile
+
+      - name: 🧪 Run tests
+        working-directory: ./CHRONOS-OFFICIAL/backend
+        run: pnpm test --coverage
+        env:
+          NODE_ENV: test
+
+      - name: 📊 Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          files: ./CHRONOS-OFFICIAL/backend/coverage/lcov.info
+          flags: backend
+          name: backend-coverage
+
+  # ============================================================================
+  # DEPLOY TO RAILWAY (Production)
+  # ============================================================================
+  deploy-railway:
+    name: 🚂 Deploy to Railway
+    runs-on: ubuntu-latest
+    needs: [build, test]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment:
+      name: production
+      url: https://chronos-backend-production.up.railway.app
+
+    steps:
+      - name: ⬇️ Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🚂 Deploy to Railway
+        uses: bervProject/railway-deploy@main
+        with:
+          railway_token: ${{ secrets.RAILWAY_TOKEN }}
+          service: chronos-backend
+
+      - name: ✅ Deployment Success
+        run: |
+          echo "✅ Backend deployed to Railway successfully!"
+          echo "🔗 Production URL: https://chronos-backend-production.up.railway.app"
+
+  # ============================================================================
+  # HEALTH CHECK
+  # ============================================================================
+  health-check:
+    name: 🏥 Health Check
+    runs-on: ubuntu-latest
+    needs: [deploy-railway]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: 🏥 Check API Health
+        run: |
+          sleep 30 # Wait for deployment
+          response=$(curl -s -o /dev/null -w "%{http_code}" https://chronos-backend-production.up.railway.app/health)
+          if [ $response -eq 200 ]; then
+            echo "✅ API is healthy!"
+          else
+            echo "❌ API health check failed with status $response"
+            exit 1
+          fi
+
+  # ============================================================================
+  # NOTIFY
+  # ============================================================================
+  notify:
+    name: 📢 Notify
+    runs-on: ubuntu-latest
+    needs: [deploy-railway, health-check]
+    if: always() && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: 📢 Send notification
+        run: |
+          if [ "${{ needs.deploy-railway.result }}" == "success" ] && [ "${{ needs.health-check.result }}" == "success" ]; then
+            echo "✅ Deployment successful and API is healthy!"
+          else
+            echo "❌ Deployment failed or API is unhealthy!"
+          fi

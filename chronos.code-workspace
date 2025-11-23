@@ -1,0 +1,209 @@
+{
+  "folders": [
+    {
+      "name": "🏠 CHRONOS-OFFICIAL",
+      "path": "."
+    },
+    {
+      "name": "🎨 Frontend",
+      "path": "./frontend"
+    },
+    {
+      "name": "⚙️ Backend",
+      "path": "./backend"
+    },
+    {
+      "name": "🔗 Shared",
+      "path": "./shared"
+    },
+    {
+      "name": "🚀 Infrastructure",
+      "path": "./infrastructure"
+    },
+    {
+      "name": "📚 Docs",
+      "path": "./docs"
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/.next": true,
+      "**/dist": true,
+      "**/.vercel": true,
+      "**/coverage": true,
+      "**/.turbo": true,
+      "**/frontend-temp": true
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/.next": true,
+      "**/dist": true,
+      "**/pnpm-lock.yaml": true,
+      "**/package-lock.json": true
+    },
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit",
+      "source.organizeImports": "explicit"
+    },
+    "typescript.tsdk": "frontend/node_modules/typescript/lib",
+    "typescript.enablePromptUseWorkspaceTsdk": true,
+    "eslint.workingDirectories": [
+      "./frontend",
+      "./backend"
+    ],
+    "[typescript]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[typescriptreact]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[javascript]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[json]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[markdown]": {
+      "editor.defaultFormatter": "esbenp.prettier-vscode",
+      "editor.wordWrap": "on"
+    },
+    "git.ignoreLimitWarning": true,
+    "files.associations": {
+      "*.css": "tailwindcss"
+    },
+    "tailwindCSS.experimental.classRegex": [
+      ["cva\\(([^)]*)\\)", "[\"'`]([^\"'`]*).*?[\"'`]"],
+      ["cn\\(([^)]*)\\)", "(?:'|\"|`)([^']*)(?:'|\"|`)"]
+    ],
+    "emmet.includeLanguages": {
+      "typescript": "html",
+      "typescriptreact": "html"
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "dbaeumer.vscode-eslint",
+      "esbenp.prettier-vscode",
+      "bradlc.vscode-tailwindcss",
+      "github.copilot",
+      "github.copilot-chat",
+      "github.vscode-pull-request-github",
+      "eamodio.gitlens",
+      "usernamehw.errorlens",
+      "christian-kohler.path-intellisense",
+      "formulahendry.auto-rename-tag",
+      "naumovs.color-highlight",
+      "PKief.material-icon-theme",
+      "ms-vscode.vscode-typescript-next",
+      "prisma.prisma",
+      "firebase.firebase-vscode",
+      "vercel.vercel-vscode"
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "🎨 Frontend: Next.js",
+        "type": "node",
+        "request": "launch",
+        "runtimeExecutable": "pnpm",
+        "runtimeArgs": ["dev"],
+        "cwd": "${workspaceFolder:Frontend}",
+        "console": "integratedTerminal",
+        "internalConsoleOptions": "neverOpen"
+      },
+      {
+        "name": "⚙️ Backend: Node.js",
+        "type": "node",
+        "request": "launch",
+        "runtimeExecutable": "pnpm",
+        "runtimeArgs": ["dev"],
+        "cwd": "${workspaceFolder:Backend}",
+        "console": "integratedTerminal",
+        "internalConsoleOptions": "neverOpen"
+      },
+      {
+        "name": "🚀 Full Stack",
+        "type": "node",
+        "request": "launch",
+        "compounds": [
+          "🎨 Frontend: Next.js",
+          "⚙️ Backend: Node.js"
+        ]
+      }
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "🎨 Dev: Frontend",
+        "type": "shell",
+        "command": "pnpm dev",
+        "options": {
+          "cwd": "${workspaceFolder:Frontend}"
+        },
+        "isBackground": true,
+        "problemMatcher": []
+      },
+      {
+        "label": "⚙️ Dev: Backend",
+        "type": "shell",
+        "command": "pnpm dev",
+        "options": {
+          "cwd": "${workspaceFolder:Backend}"
+        },
+        "isBackground": true,
+        "problemMatcher": []
+      },
+      {
+        "label": "🚀 Dev: Full Stack",
+        "dependsOn": [
+          "🎨 Dev: Frontend",
+          "⚙️ Dev: Backend"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "🏗️ Build: Frontend",
+        "type": "shell",
+        "command": "pnpm build",
+        "options": {
+          "cwd": "${workspaceFolder:Frontend}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "🏗️ Build: Backend",
+        "type": "shell",
+        "command": "pnpm build",
+        "options": {
+          "cwd": "${workspaceFolder:Backend}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "🧪 Test: Backend",
+        "type": "shell",
+        "command": "pnpm test",
+        "options": {
+          "cwd": "${workspaceFolder:Backend}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "🚀 Deploy: Vercel",
+        "type": "shell",
+        "command": "vercel --prod",
+        "options": {
+          "cwd": "${workspaceFolder:Frontend}"
+        },
+        "problemMatcher": []
+      }
+    ]
+  }
+}
